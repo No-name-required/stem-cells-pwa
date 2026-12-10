@@ -1,0 +1,25 @@
+%% This file is the "your work" section shown underneath the article.
+%%
+%% HOW TO EDIT FROM ANY COMPUTER:
+%%   1. Go to github.com and sign in (No-name-required)
+%%   2. Open your repo: No-name-required/stem-cells-pwa
+%%   3. Click my-work.txt, then the pencil icon (Edit)
+%%   4. Type your changes, click "Commit changes"
+%%   5. The site updates about a minute later
+%%
+%% FORMATTING (simple):
+%%   blank line  =  new paragraph
+%%   ## text     =  big heading      ### text = smaller heading
+%%   - text      =  bullet point
+%%   > text      =  indented quote
+%%   **text**    =  bold             *text* = italic
+%%   Lines starting with %% are notes like this one and are NOT shown on the site.
+
+## My work
+
+Write whatever you like here — it appears on the site about a minute after you save it.
+
+A blank line starts a new paragraph. You can use **bold**, *italic*, and bullets:
+
+- like this
+- and this

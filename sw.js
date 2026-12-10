@@ -1,5 +1,5 @@
 /* Offline app shell. Bump VERSION to ship changes. */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `stem-cells-${VERSION}`;
 
 const PRECACHE = [
@@ -8,6 +8,7 @@ const PRECACHE = [
   './styles.css',
   './app.js',
   './manifest.json',
+  './my-work.txt',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -35,6 +36,23 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // let third-party requests pass through
+
+  // my-work.txt: network first so remote edits show on the next visit,
+  // falling back to the cached copy when offline.
+  if (url.pathname.endsWith('/my-work.txt')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
 
   // Navigations: network first, fall back to the cached shell when offline.
   if (req.mode === 'navigate') {

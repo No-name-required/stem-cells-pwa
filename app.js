@@ -126,6 +126,58 @@
     deferred = null;
   });
 
+  /* ---------- "my work" section (editable via GitHub) ---------- */
+  function renderMyWork(text) {
+    const host = $('myWork');
+    if (!host) return;
+    const frag = document.createDocumentFragment();
+    let list = null, quote = null;
+    const closeBlocks = () => { list = null; quote = null; };
+
+    // Safe inline rendering: only **bold** and *italic* are special.
+    const inline = (el, raw) => {
+      for (const tok of raw.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).filter(Boolean)) {
+        if (/^\*\*[^*]+\*\*$/.test(tok)) {
+          const b = document.createElement('strong'); b.textContent = tok.slice(2, -2); el.appendChild(b);
+        } else if (/^\*[^*]+\*$/.test(tok)) {
+          const i = document.createElement('em'); i.textContent = tok.slice(1, -1); el.appendChild(i);
+        } else {
+          el.appendChild(document.createTextNode(tok));
+        }
+      }
+    };
+
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (line.startsWith('%%')) continue;           // authoring notes: never shown
+      if (line === '') { closeBlocks(); continue; }
+      if (line.startsWith('### ')) {
+        closeBlocks();
+        const h = document.createElement('h3'); inline(h, line.slice(4)); frag.appendChild(h);
+      } else if (line.startsWith('## ')) {
+        closeBlocks();
+        const h = document.createElement('h2'); inline(h, line.slice(3)); frag.appendChild(h);
+      } else if (line.startsWith('- ')) {
+        quote = null;
+        if (!list) { list = document.createElement('ul'); frag.appendChild(list); }
+        const li = document.createElement('li'); inline(li, line.slice(2)); list.appendChild(li);
+      } else if (line.startsWith('> ')) {
+        list = null;
+        if (!quote) { quote = document.createElement('blockquote'); frag.appendChild(quote); }
+        const p = document.createElement('p'); inline(p, line.slice(2)); quote.appendChild(p);
+      } else {
+        list = null; quote = null;
+        const p = document.createElement('p'); inline(p, line); frag.appendChild(p);
+      }
+    }
+    if (frag.childNodes.length) { host.appendChild(frag); host.hidden = false; }
+  }
+
+  fetch('my-work.txt', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+    .then(renderMyWork)
+    .catch(() => { /* section stays hidden until my-work.txt has content */ });
+
   /* ---------- service worker ---------- */
   function registerSW() {
     navigator.serviceWorker.register('sw.js').then((reg) => {
