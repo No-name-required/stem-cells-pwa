@@ -203,6 +203,51 @@ html[data-theme="dark"] .icon-moon{display:inline}
 .body p{margin:0 0 1.15rem}
 .figure--inline{margin:1.9rem 0}
 
+/* ---------- edit page ---------- */
+.editor{max-width:var(--max);margin:0 auto}
+.editor__title{font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:.4rem}
+.editor__hint{
+  font-family:var(--sans);font-size:.85rem;color:var(--ink-soft);
+  line-height:1.55;margin:0 0 1.4rem;
+}
+.editor__hint code,.editor__small code,.editor__steps code{
+  font-family:ui-monospace,Consolas,monospace;font-size:.85em;
+  background:var(--callout);border:1px solid var(--rule);border-radius:3px;padding:.05em .3em;
+}
+.panel{
+  background:var(--callout);border:1px solid var(--rule);border-radius:6px;
+  padding:1.1rem 1.2rem;margin:0 0 1.4rem;
+}
+.panel h2{font-family:var(--serif);font-size:1.15rem;margin:0 0 .6rem}
+.panel p{font-family:var(--sans);font-size:.85rem;line-height:1.55;margin:.4rem 0}
+.editor__steps{
+  font-family:var(--sans);font-size:.85rem;line-height:1.55;
+  margin:.6rem 0;padding-left:1.3rem;
+}
+.editor__steps li{margin:.35rem 0}
+.editor__row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.editor__row input[type=password]{
+  flex:1;min-width:14rem;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;
+  padding:.55rem .7rem;border:1px solid var(--rule);border-radius:4px;
+  background:var(--paper);color:var(--ink);
+}
+#content{
+  width:100%;min-height:46vh;resize:vertical;
+  font-family:ui-monospace,Consolas,monospace;font-size:.92rem;line-height:1.55;
+  padding:.9rem;border:1px solid var(--rule);border-radius:6px;
+  background:var(--paper);color:var(--ink);
+}
+#content:focus-visible,.editor__row input:focus-visible{outline:2px solid var(--kicker);outline-offset:1px}
+.editor__bar{margin:.7rem 0 .2rem}
+.editor__status{font-family:var(--sans);font-size:.82rem;color:var(--link)}
+.editor__status--bad{color:var(--accent)}
+.editor__preview{
+  border:1px dashed var(--rule);border-radius:6px;
+  padding:1rem 1.1rem;margin-top:.6rem;background:var(--paper);
+}
+.editor__foot{justify-content:space-between;margin-top:.9rem}
+.editor__small{font-family:var(--sans);font-size:.76rem;color:var(--ink-soft);line-height:1.5}
+
 /* "my work" section (content authored in my-work.txt on GitHub) */
 .my-work{margin-top:2.4rem;padding-top:1.2rem;border-top:3px solid var(--navy)}
 .my-work h2{

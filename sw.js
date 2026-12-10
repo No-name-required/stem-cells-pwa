@@ -1,12 +1,14 @@
 /* Offline app shell. Bump VERSION to ship changes. */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `stem-cells-${VERSION}`;
 
 const PRECACHE = [
   './',
   './index.html',
+  './edit.html',
   './styles.css',
   './app.js',
+  './app-edit.js',
   './manifest.json',
   './my-work.txt',
   './icons/icon-192.png',

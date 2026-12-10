@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit “My work” — The Gaurdian</title>
+<meta name="theme-color" content="#052962">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <div class="masthead__row" style="border-top:0">
+      <a class="masthead__paper" href="./">The&nbsp;Gaurdian<span class="masthead__parody" title="A parody masthead — not affiliated with Guardian News &amp; Media">parody</span></a>
+      <div class="toolbar">
+        <a class="toolbar__btn" href="./">Back to article</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="editor">
+    <h1 class="headline editor__title">Edit &ldquo;My work&rdquo;</h1>
+    <p class="editor__hint">Saving publishes to <strong>thegaurdian.mooo.com</strong> within a minute or two. The text uses simple formatting: blank line = new paragraph, <code>## </code> heading, <code>- </code> bullet, <code>&gt; </code> quote, <code>**bold**</code>, <code>*italic*</code>, lines starting <code>%%</code> stay hidden.</p>
+
+    <!-- Token setup: shown until this device has a key -->
+    <section id="setup" class="panel" hidden>
+      <h2>One-time setup for this device</h2>
+      <p>To save from this browser, it needs a private GitHub key with write access to your repo. You paste it once per device; it is stored only in this browser and never sent anywhere except GitHub.</p>
+      <ol class="editor__steps">
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com &rarr; settings &rarr; personal access tokens &rarr; generate new <em>(fine-grained)</em></a> and sign in as <strong>No-name-required</strong>.</li>
+        <li>Token name: <code>stemcells-site-editor</code>. Expiration: your choice (you re-paste a new one when it lapses).</li>
+        <li><strong>Repository access:</strong> &ldquo;Only select repositories&rdquo; &rarr; choose <code>No-name-required/stem-cells-pwa</code>.</li>
+        <li><strong>Permissions &rarr; Repository permissions &rarr; Contents:</strong> set to <strong>Read and write</strong>.</li>
+        <li>Click <strong>Generate token</strong> and copy the key (it starts <code>github_pat_</code>).</li>
+      </ol>
+      <div class="editor__row">
+        <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="paste your github_pat_… key here">
+        <button id="tokenSave" class="toolbar__btn toolbar__btn--primary">Use on this device</button>
+      </div>
+      <p class="editor__small">Private computer? Fine. Shared computer? Use the <em>Forget this device</em> button when you finish, or don&rsquo;t save the key here at all — the site can still be edited from your other devices.</p>
+    </section>
+
+    <!-- The editor -->
+    <section id="editor" class="panel" hidden>
+      <textarea id="content" spellcheck="true" placeholder="Loading your text…"></textarea>
+      <div class="editor__row editor__bar">
+        <button id="previewBtn" class="toolbar__btn">Preview</button>
+        <button id="saveBtn" class="toolbar__btn toolbar__btn--primary">Save to site</button>
+        <span id="status" class="editor__status" role="status"></span>
+      </div>
+      <div id="preview" class="my-work editor__preview" hidden></div>
+      <div class="editor__row editor__foot">
+        <span id="deviceState" class="editor__small"></span>
+        <button id="forgetBtn" class="toolbar__btn toolbar__btn--ghost" hidden>Forget this device</button>
+      </div>
+    </section>
+
+    <p class="editor__small">Tip: you can also edit this file the classic way at
+      <a href="https://github.com/No-name-required/stem-cells-pwa/edit/main/my-work.txt" target="_blank" rel="noopener noreferrer">github.com</a> — both write to the same file.</p>
+  </div>
+</main>
+
+<script src="app-edit.js" defer></script>
+</body>
+</html>
