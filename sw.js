@@ -1,4 +1,4 @@
-﻿/* Offline app shell. Bump VERSION to ship changes. */
+/* Offline app shell. Bump VERSION to ship changes. */
 const VERSION = 'v5';
 const CACHE = `stem-cells-${VERSION}`;
 
