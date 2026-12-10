@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "Stem Cells & Parkinson's",
   "short_name": "Stem Cells",
   "description": "A Guardian science article on stem cells and Parkinson's disease, with a summary and context.",
@@ -8,7 +8,7 @@
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#0b2e4f",
+  "theme_color": "#052962",
   "lang": "en-GB",
   "dir": "ltr",
   "categories": ["news", "education", "books"],
