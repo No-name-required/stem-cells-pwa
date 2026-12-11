@@ -1,5 +1,5 @@
 /* Offline app shell. Bump VERSION to ship changes. */
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = `stem-cells-${VERSION}`;
 
 const PRECACHE = [

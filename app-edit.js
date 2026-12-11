@@ -69,8 +69,9 @@
         const p = document.createElement('p'); inline(p, line); frag.appendChild(p);
       }
     }
+    const count = frag.childNodes.length;
     host.replaceChildren(frag);
-    return frag.childNodes.length > 0;
+    return count > 0;
   }
 
   /* ---------- state ---------- */

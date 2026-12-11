@@ -249,8 +249,59 @@ html[data-theme="dark"] .icon-moon{display:inline}
 .editor__foot{justify-content:space-between;margin-top:.9rem}
 .editor__small{font-family:var(--sans);font-size:.76rem;color:var(--ink-soft);line-height:1.5}
 
-/* "my work" section (content authored in my-work.txt on GitHub) */
+/* "my work" — per-visitor editable section. Text lives in this browser
+   only, so every reader sees their own copy. */
 .my-work{margin-top:2.4rem;padding-top:1.2rem;border-top:3px solid var(--navy)}
+.my-work__head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:.5rem 1rem;flex-wrap:wrap;margin:0 0 .75rem;
+}
+.my-work__title{min-width:0}
+.my-work__title:empty{display:none}
+.my-work__title h2{margin:0}
+.my-work__tools{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-left:auto}
+.my-work__pill{
+  font-family:var(--sans);font-size:.66rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--ink-soft);background:var(--callout);
+  border:1px solid var(--rule);border-radius:999px;padding:.2rem .55rem;
+  white-space:nowrap;
+}
+.my-work__btn{
+  font-family:var(--sans);font-size:.78rem;font-weight:600;line-height:1;
+  padding:.45rem .75rem;border:1px solid var(--rule);border-radius:999px;
+  background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap;
+}
+.my-work__btn:hover{border-color:var(--ink-soft)}
+.my-work__btn--primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.my-work__btn--primary:hover{background:#041c46;border-color:#041c46}
+.my-work__btn--danger{background:var(--accent);border-color:var(--accent);color:#fff}
+.my-work__btn[disabled]{opacity:.5;cursor:default}
+.my-work__notice{font-family:var(--sans);font-size:.8rem;color:var(--link);margin:.1rem 0 .8rem}
+.my-work__notice--bad{color:var(--accent)}
+.my-work__empty{color:var(--ink-soft);font-style:italic}
+.my-work__label{
+  display:block;font-family:var(--sans);font-size:.78rem;font-weight:600;
+  color:var(--ink-soft);margin:0 0 .4rem;
+}
+.my-work__ta{
+  display:block;width:100%;min-height:16rem;resize:vertical;
+  font-family:ui-monospace,Consolas,"Courier New",monospace;
+  font-size:calc(.9rem * var(--scale));line-height:1.55;
+  padding:.8rem .9rem;border:1px solid var(--rule);border-radius:6px;
+  background:var(--paper);color:var(--ink);
+}
+.my-work__ta:focus-visible{outline:2px solid var(--kicker);outline-offset:1px}
+.my-work__actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.7rem 0 0}
+.my-work__status{font-family:var(--sans);font-size:.8rem;color:var(--link)}
+.my-work__status--bad{color:var(--accent)}
+.my-work__hint{
+  font-family:var(--sans);font-size:.75rem;color:var(--ink-soft);
+  line-height:1.7;margin:.7rem 0 0;
+}
+.my-work__hint code,.my-work__hint kbd{
+  font-family:ui-monospace,Consolas,monospace;font-size:.85em;
+  background:var(--callout);border:1px solid var(--rule);border-radius:3px;padding:.05em .3em;
+}
 .my-work h2{
   font-family:var(--serif);font-size:1.35rem;font-weight:700;
   margin:0 0 .8rem;

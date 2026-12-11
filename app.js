@@ -126,15 +126,42 @@
     deferred = null;
   });
 
-  /* ---------- "my work" section (editable via GitHub) ---------- */
-  function renderMyWork(text) {
-    const host = $('myWork');
-    if (!host) return;
+  /* ---------- "my work": per-visitor editable section ----------
+     Every visitor keeps their own copy in this browser's localStorage, so
+     what one person writes is never shown to anybody else. The published
+     my-work.txt is only the starting text, and what Reset returns to. */
+  const MYWORK_KEY = 'sc.myWork.v1';
+
+  const mw = {
+    host: $('myWork'),
+    body: $('myWorkBody'),
+    title: $('myWorkTitle'),
+    pill: $('myWorkPill'),
+    edit: $('myWorkEdit'),
+    reset: $('myWorkReset'),
+    editor: $('myWorkEditor'),
+    text: $('myWorkText'),
+    save: $('myWorkSave'),
+    cancel: $('myWorkCancel'),
+    status: $('myWorkStatus'),
+    notice: $('myWorkNotice'),
+    starting: null,     // last known published text
+    editing: false,
+    resetArmed: false,
+    resetTimer: null,
+    noticeTimer: null,
+  };
+
+  const readMine = () => { try { return localStorage.getItem(MYWORK_KEY); } catch { return null; } };
+  const writeMine = (v) => { try { localStorage.setItem(MYWORK_KEY, v); return true; } catch { return false; } };
+  const dropMine = () => { try { localStorage.removeItem(MYWORK_KEY); } catch {} };
+
+  /* Safe renderer: text is never parsed as HTML. Only **bold** and *italic*. */
+  function renderRich(target, text) {
     const frag = document.createDocumentFragment();
     let list = null, quote = null;
     const closeBlocks = () => { list = null; quote = null; };
 
-    // Safe inline rendering: only **bold** and *italic* are special.
     const inline = (el, raw) => {
       for (const tok of raw.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).filter(Boolean)) {
         if (/^\*\*[^*]+\*\*$/.test(tok)) {
@@ -170,13 +197,137 @@
         const p = document.createElement('p'); inline(p, line); frag.appendChild(p);
       }
     }
-    if (frag.childNodes.length) { host.appendChild(frag); host.hidden = false; }
+    const count = frag.childNodes.length;
+    target.replaceChildren(frag);
+    return count > 0;
   }
 
-  fetch('my-work.txt', { cache: 'no-store' })
-    .then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
-    .then(renderMyWork)
-    .catch(() => { /* section stays hidden until my-work.txt has content */ });
+  function paintMyWork() {
+    if (!mw.host || !mw.body) return;
+    const mine = readMine();
+    const hasMine = mine !== null;
+    const text = hasMine ? mine : (mw.starting || '');
+
+    if (mw.title) mw.title.replaceChildren();
+    const rendered = renderRich(mw.body, text);
+
+    if (!rendered) {
+      const p = document.createElement('p');
+      p.className = 'my-work__empty';
+      p.textContent = hasMine
+        ? 'Your version is empty. Press Edit to write something, or Reset to bring back the starting text.'
+        : 'Nothing here yet. Press Edit to write your own version — only you will see it.';
+      mw.body.appendChild(p);
+    }
+
+    // The leading ## heading sits on the same line as the Edit button.
+    const first = mw.body.firstElementChild;
+    if (first && first.tagName === 'H2' && mw.title) mw.title.appendChild(first);
+
+    if (mw.pill) mw.pill.hidden = !hasMine;
+    if (mw.reset) mw.reset.hidden = !hasMine;
+    mw.host.hidden = false;
+  }
+
+  function say(msg, bad) {
+    if (!mw.notice) return;
+    clearTimeout(mw.noticeTimer);
+    mw.notice.textContent = msg || '';
+    mw.notice.classList.toggle('my-work__notice--bad', !!bad);
+    mw.notice.hidden = !msg;
+    if (msg) mw.noticeTimer = setTimeout(() => { mw.notice.hidden = true; }, 8000);
+  }
+
+  function openEditor() {
+    if (!mw.editor || !mw.text) return;
+    const mine = readMine();
+    mw.text.value = mine !== null ? mine : (mw.starting || '');
+    mw.editing = true;
+    mw.editor.hidden = false;
+    mw.body.hidden = true;
+    if (mw.edit) { mw.edit.hidden = true; mw.edit.setAttribute('aria-expanded', 'true'); }
+    if (mw.reset) { mw.reset.hidden = true; disarmReset(); }
+    if (mw.status) { mw.status.textContent = ''; mw.status.classList.remove('my-work__status--bad'); }
+    mw.host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    mw.text.focus();
+    mw.text.setSelectionRange(mw.text.value.length, mw.text.value.length);
+  }
+
+  function closeEditor() {
+    if (!mw.editor || !mw.text) return;
+    mw.editing = false;
+    mw.editor.hidden = true;
+    mw.body.hidden = false;
+    if (mw.edit) { mw.edit.hidden = false; mw.edit.setAttribute('aria-expanded', 'false'); }
+    paintMyWork();
+  }
+
+  function saveEditor() {
+    if (!mw.text) return;
+    if (!writeMine(mw.text.value)) {
+      if (mw.status) {
+        mw.status.textContent = 'This browser is blocking storage, so nothing was saved.';
+        mw.status.classList.add('my-work__status--bad');
+      }
+      return;
+    }
+    closeEditor();
+    say('Saved — only you can see this, in this browser.');
+  }
+
+  function disarmReset() {
+    mw.resetArmed = false;
+    clearTimeout(mw.resetTimer);
+    if (mw.reset) {
+      mw.reset.textContent = 'Reset';
+      mw.reset.classList.remove('my-work__btn--danger');
+    }
+  }
+
+  function pressReset() {
+    if (!mw.reset) return;
+    if (!mw.resetArmed) {                       // two-step: no ugly confirm() dialog
+      mw.resetArmed = true;
+      mw.reset.textContent = 'Confirm reset';
+      mw.reset.classList.add('my-work__btn--danger');
+      mw.resetTimer = setTimeout(disarmReset, 4000);
+      return;
+    }
+    disarmReset();
+    dropMine();
+    paintMyWork();
+    say('Starting text restored.');
+  }
+
+  if (mw.host) {
+    paintMyWork();                              // local copy shows immediately
+
+    fetch('my-work.txt', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+      .then((text) => { mw.starting = text; if (!mw.editing) paintMyWork(); })
+      .catch(() => {});                         // local copy still works offline
+
+    mw.edit?.addEventListener('click', () => (mw.editing ? closeEditor() : openEditor()));
+    mw.save?.addEventListener('click', saveEditor);
+    mw.cancel?.addEventListener('click', () => { closeEditor(); say(''); });
+    mw.reset?.addEventListener('click', pressReset);
+
+    mw.text?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); mw.text.blur(); closeEditor(); say(''); return; }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveEditor(); }
+    });
+
+    // Keep other tabs on this site in step when one of them edits.
+    window.addEventListener('storage', (e) => {
+      if (e.key === MYWORK_KEY) { if (!mw.editing) paintMyWork(); }
+    });
+
+    $('myWorkJump')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!mw.editing) openEditor();
+      else { mw.host.scrollIntoView({ behavior: 'smooth', block: 'start' }); mw.text?.focus(); }
+    });
+  }
 
   /* ---------- service worker ---------- */
   function registerSW() {

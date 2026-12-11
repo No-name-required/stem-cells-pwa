@@ -1,6 +1,10 @@
-%% This file is the "your work" section shown underneath the article.
+%% This file is the DEFAULT text of the "My work" section.
 %%
-%% HOW TO EDIT FROM ANY COMPUTER:
+%% Readers can edit that section on the article page itself: press "Edit",
+%% write, press Save. Their version is stored in their own browser only, so
+%% nobody else sees it. This file is what everyone sees before they do that.
+%%
+%% TO CHANGE THE DEFAULT FOR EVERYONE:
 %%   1. Go to github.com and sign in (No-name-required)
 %%   2. Open your repo: No-name-required/stem-cells-pwa
 %%   3. Click my-work.txt, then the pencil icon (Edit)

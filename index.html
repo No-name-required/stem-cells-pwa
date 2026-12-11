@@ -285,7 +285,35 @@
       <p>Stem cell therapy, Breen cautioned, was still some way off. But the study settled a question that had hung over the field: working dopamine neurons can be made from human stem cells, implanted, and made to function &mdash; without tumours.</p>
     </div>
 
-    <section id="myWork" class="my-work" hidden></section>
+    <section id="myWork" class="my-work" aria-labelledby="myWorkTitle" hidden>
+      <div class="my-work__head">
+        <div class="my-work__title" id="myWorkTitle"></div>
+        <div class="my-work__tools">
+          <span class="my-work__pill" id="myWorkPill" hidden title="Saved in this browser — other visitors never see it">Only you</span>
+          <button type="button" class="my-work__btn" id="myWorkEdit" aria-expanded="false" aria-controls="myWorkEditor">Edit</button>
+          <button type="button" class="my-work__btn" id="myWorkReset" hidden>Reset</button>
+        </div>
+      </div>
+
+      <p class="my-work__notice" id="myWorkNotice" role="status" aria-live="polite" hidden></p>
+
+      <div class="my-work__body" id="myWorkBody"></div>
+
+      <div class="my-work__editor" id="myWorkEditor" hidden>
+        <label class="my-work__label" for="myWorkText">Your version of this section — only you see it</label>
+        <textarea id="myWorkText" class="my-work__ta" spellcheck="true" rows="12"></textarea>
+        <div class="my-work__actions">
+          <button type="button" class="my-work__btn my-work__btn--primary" id="myWorkSave">Save</button>
+          <button type="button" class="my-work__btn" id="myWorkCancel">Cancel</button>
+          <span class="my-work__status" id="myWorkStatus" role="status"></span>
+        </div>
+        <p class="my-work__hint">
+          Blank line = new paragraph &middot; <code>## </code> heading &middot; <code>- </code> bullet &middot;
+          <code>&gt; </code> quote &middot; <code>**bold**</code> &middot; <code>*italic*</code> &middot;
+          <kbd>Ctrl</kbd>+<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels.
+        </p>
+      </div>
+    </section>
 
     <div class="tags" id="topics">
       <h2 class="tags__title">Explore more on these topics</h2>
@@ -447,7 +475,7 @@
       <p><strong>Source:</strong> <a href="https://www.theguardian.com/science/2011/nov/06/stem-cells-brain-parkinsons-disease" rel="noopener noreferrer">theguardian.com/science/2011/nov/06/stem-cells-brain-parkinsons-disease</a></p>
       <p class="footer__meta">Unofficial archive &middot; summary text &copy; this archive &middot; article &copy; Guardian News &amp; Media &middot; not affiliated with the Guardian</p>
       <p class="footer__meta" id="netState">Online</p>
-      <p class="footer__meta"><a href="edit.html">Edit this page</a> — write your own section, saves straight to the site</p>
+      <p class="footer__meta"><a href="#myWork" id="myWorkJump">Edit &ldquo;My work&rdquo;</a> (saved in this browser only) &middot; <a href="edit.html">starting text for everyone</a></p>
     </div>
 
     <a class="footer__top" href="#article">Back to top</a>
