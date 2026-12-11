@@ -156,6 +156,12 @@
     authSubmit: $('myWorkAuthSubmit'),
     authAlt: $('myWorkAuthAlt'),
     authStatus: $('myWorkAuthStatus'),
+    accountBtn: $('accountBtn'),
+    dialog: $('accountDialog'),
+    acctMember: $('acctMember'),
+    acctWho: $('acctWho'),
+    acctSignOut: $('acctSignOut'),
+    acctClose: $('acctClose'),
     session: null,
     remote: null,       // last content known to be on the server
     authMode: 'in',
@@ -445,29 +451,57 @@
   }
 
   function renderAccount() {
-    if (!AUTH_ON || !mw.account) return;
-    mw.account.hidden = false;
+    if (!AUTH_ON) return;
     const s = mw.session;
     const on = Boolean(s);
-    mw.who.textContent = on
-      ? 'Signed in as ' + (s.user.name || 'you') + ' — your text follows you to any device'
-      : 'Not signed in — your text stays in this browser';
-    mw.who.classList.toggle('my-work__who--on', on);
-    if (mw.signInBtn) mw.signInBtn.hidden = on;
-    if (mw.signOutBtn) mw.signOutBtn.hidden = !on;
-    if (on && mw.authForm) mw.authForm.hidden = true;
+    const name = (s && s.user && s.user.name) || 'you';
+
+    // Top-right icon: present on every page load, not just inside "My work".
+    if (mw.accountBtn) {
+      mw.accountBtn.hidden = false;
+      mw.accountBtn.classList.toggle('toolbar__btn--on', on);
+      const label = on ? 'Account — signed in as ' + name : 'Sign in or create an account';
+      mw.accountBtn.setAttribute('aria-label', label);
+      mw.accountBtn.title = label;
+    }
+
+    if (mw.account) {
+      mw.account.hidden = false;
+      mw.who.textContent = on
+        ? 'Signed in as ' + name + ' — your text follows you to any device'
+        : 'Not signed in — your text stays in this browser';
+      mw.who.classList.toggle('my-work__who--on', on);
+      if (mw.signInBtn) mw.signInBtn.hidden = on;
+      if (mw.signOutBtn) mw.signOutBtn.hidden = !on;
+    }
+
+    if (mw.acctMember) mw.acctMember.hidden = !on;
+    if (mw.acctWho) mw.acctWho.textContent = on ? 'Signed in as ' + name : '';
+    if (mw.authForm) mw.authForm.hidden = on;
   }
 
-  function setAuthMode(mode) {
+  function applyAuthMode(mode) {
     mw.authMode = mode;
     const up = mode === 'up';
-    if (!mw.authForm) return;
     if (mw.authTitle) mw.authTitle.textContent = up ? 'Create your account' : 'Sign in';
     if (mw.authSubmit) mw.authSubmit.textContent = up ? 'Create account' : 'Sign in';
     if (mw.authAlt) mw.authAlt.textContent = up ? 'I already have one' : 'Create an account';
     if (mw.authStatus) { mw.authStatus.textContent = ''; mw.authStatus.classList.remove('my-work__status--bad'); }
     mw.pass?.setAttribute('autocomplete', up ? 'new-password' : 'current-password');
-    mw.authForm.hidden = false;
+  }
+
+  function openAccount() {
+    if (!AUTH_ON) return;
+    if (mw.dialog && !mw.dialog.open) {
+      if (typeof mw.dialog.showModal === 'function') mw.dialog.showModal();
+      else mw.dialog.setAttribute('open', '');
+    }
+    if (mw.session) {
+      renderAccount();
+      return;
+    }
+    applyAuthMode(mw.authMode || 'in');
+    if (mw.authForm) mw.authForm.hidden = false;
     mw.user?.focus();
   }
 
@@ -517,9 +551,10 @@
       storeSession(data);
       mw.pass.value = '';
       await afterSignIn();
+      const done = mw.authMode === 'up' ? 'Account created — you are signed in.' : 'Signed in.';
+      applyAuthMode('in');
       renderAccount();
-      if (mw.authForm) mw.authForm.hidden = true;
-      say(mw.authMode === 'up' ? 'Account created — you are signed in.' : 'Signed in.');
+      say(done);
     } catch (err) {
       if (mw.authStatus) {
         mw.authStatus.textContent = friendlyAuthError(err.message);
@@ -536,7 +571,7 @@
     clearSession();
     if (mw.remote !== null && local === mw.remote) dropMine();  // nothing unsaved → clear this machine
     mw.remote = null;
-    if (mw.authForm) mw.authForm.hidden = true;
+    applyAuthMode('in');
     renderAccount();
     paintMyWork();
     say('Signed out.');
@@ -568,13 +603,21 @@
   }
 
   if (AUTH_ON) {
-    mw.signInBtn?.addEventListener('click', () => {
-      if (mw.authForm && !mw.authForm.hidden) { mw.authForm.hidden = true; return; }
-      setAuthMode(mw.authMode || 'in');
-    });
+    mw.accountBtn?.addEventListener('click', openAccount);
+    mw.signInBtn?.addEventListener('click', openAccount);
     mw.signOutBtn?.addEventListener('click', signOut);
-    mw.authAlt?.addEventListener('click', () => setAuthMode(mw.authMode === 'up' ? 'in' : 'up'));
+    mw.acctSignOut?.addEventListener('click', signOut);
+    mw.acctClose?.addEventListener('click', () => mw.dialog?.close());
+    mw.authAlt?.addEventListener('click', () => applyAuthMode(mw.authMode === 'up' ? 'in' : 'up'));
     mw.authForm?.addEventListener('submit', submitAuth);
+
+    // Clicking the dimmed backdrop closes the dialog. Compare against the
+    // dialog element itself so keyboard activation of inner buttons (which
+    // reports 0,0 coordinates) never closes it by accident.
+    mw.dialog?.addEventListener('click', (e) => {
+      if (e.target === mw.dialog) mw.dialog.close();
+    });
+
     window.addEventListener('online', () => {
       if (mw.session && hasPending() && readMine() !== null) syncNow(readMine(), { quiet: true });
     });

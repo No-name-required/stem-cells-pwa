@@ -37,7 +37,7 @@
         <a href="https://www.theguardian.com/lifeandstyle" rel="noopener noreferrer">Lifestyle</a>
         <a href="https://www.theguardian.com/science" rel="noopener noreferrer">More</a>
       </nav>
-      <div class="toolbar" role="group" aria-label="Reading controls">
+      <div class="toolbar" role="group" aria-label="Page controls">
         <button id="resumeBtn" class="toolbar__btn toolbar__btn--ghost" hidden>Resume</button>
         <button id="fontDown" class="toolbar__btn" aria-label="Decrease text size">A&minus;</button>
         <button id="fontUp" class="toolbar__btn" aria-label="Increase text size">A+</button>
@@ -45,6 +45,13 @@
           <span class="icon-sun" aria-hidden="true">☀</span><span class="icon-moon" aria-hidden="true">☾</span>
         </button>
         <button id="installBtn" class="toolbar__btn toolbar__btn--primary" hidden>Install</button>
+        <button id="accountBtn" class="toolbar__btn toolbar__btn--icon" aria-haspopup="dialog" aria-controls="accountDialog" aria-label="Sign in or create an account" title="Sign in or create an account" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M4.9 19.9c.55-3.3 3.6-5.3 7.1-5.3s6.55 2 7.1 5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span class="toolbar__dot" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
   </div>
@@ -289,28 +296,10 @@
       <div class="my-work__account" id="myWorkAccount" hidden>
         <span class="my-work__who" id="myWorkWho"></span>
         <div class="my-work__tools">
-          <button type="button" class="my-work__btn" id="myWorkSignInBtn" aria-controls="myWorkAuth">Sign in</button>
+          <button type="button" class="my-work__btn" id="myWorkSignInBtn" aria-haspopup="dialog" aria-controls="accountDialog">Sign in</button>
           <button type="button" class="my-work__btn" id="myWorkSignOutBtn" hidden>Sign out</button>
         </div>
       </div>
-
-      <form class="my-work__auth" id="myWorkAuth" hidden>
-        <p class="my-work__auth-title" id="myWorkAuthTitle">Sign in</p>
-        <div class="my-work__auth-grid">
-          <label class="my-work__field">Username
-            <input id="myWorkUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-          </label>
-          <label class="my-work__field">Password
-            <input id="myWorkPass" name="password" type="password" autocomplete="current-password" required>
-          </label>
-        </div>
-        <div class="my-work__actions">
-          <button type="submit" class="my-work__btn my-work__btn--primary" id="myWorkAuthSubmit">Sign in</button>
-          <button type="button" class="my-work__btn" id="myWorkAuthAlt">Create an account</button>
-          <span class="my-work__status" id="myWorkAuthStatus" role="status" aria-live="polite"></span>
-        </div>
-        <p class="my-work__hint">Username and password only — no email, nothing is sent. Sign in with the same details on any device to see the same text.</p>
-      </form>
 
       <div class="my-work__head">
         <div class="my-work__title" id="myWorkTitle"></div>
@@ -501,12 +490,47 @@
       <p><strong>Source:</strong> <a href="https://www.theguardian.com/science/2011/nov/06/stem-cells-brain-parkinsons-disease" rel="noopener noreferrer">theguardian.com/science/2011/nov/06/stem-cells-brain-parkinsons-disease</a></p>
       <p class="footer__meta">Unofficial archive &middot; summary text &copy; this archive &middot; article &copy; Guardian News &amp; Media &middot; not affiliated with the Guardian</p>
       <p class="footer__meta" id="netState">Online</p>
-      <p class="footer__meta"><a href="#myWork" id="myWorkJump">Edit &ldquo;My work&rdquo;</a> (sign in inside that section to use it on other devices) &middot; <a href="edit.html">starting text for everyone</a></p>
+      <p class="footer__meta"><a href="#myWork" id="myWorkJump">Edit &ldquo;My work&rdquo;</a> (sign in from the account icon at the top to use it on other devices) &middot; <a href="edit.html">starting text for everyone</a></p>
     </div>
 
     <a class="footer__top" href="#article">Back to top</a>
   </div>
 </footer>
+
+<dialog class="acct" id="accountDialog" aria-labelledby="acctTitle">
+  <div class="acct__panel">
+    <div class="acct__head">
+      <h2 class="acct__title" id="acctTitle">Your account</h2>
+      <button type="button" class="acct__close" id="acctClose" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="acct__member" id="acctMember" hidden>
+      <p class="acct__who" id="acctWho"></p>
+      <p class="acct__hint">Your &ldquo;My work&rdquo; text is stored with this account. Sign in with the same username and password on any other device to get it back.</p>
+      <div class="acct__actions">
+        <button type="button" class="my-work__btn" id="acctSignOut">Sign out</button>
+      </div>
+    </div>
+
+    <form class="my-work__auth acct__form" id="myWorkAuth" hidden>
+      <p class="my-work__auth-title" id="myWorkAuthTitle">Sign in</p>
+      <div class="my-work__auth-grid">
+        <label class="my-work__field">Username
+          <input id="myWorkUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        </label>
+        <label class="my-work__field">Password
+          <input id="myWorkPass" name="password" type="password" autocomplete="current-password" required>
+        </label>
+      </div>
+      <div class="my-work__actions">
+        <button type="submit" class="my-work__btn my-work__btn--primary" id="myWorkAuthSubmit">Sign in</button>
+        <button type="button" class="my-work__btn" id="myWorkAuthAlt">Create an account</button>
+        <span class="my-work__status" id="myWorkAuthStatus" role="status" aria-live="polite"></span>
+      </div>
+      <p class="my-work__hint">Username and password only &mdash; no email, nothing is sent. Sign in with the same details on any device to see the same text.</p>
+    </form>
+  </div>
+</dialog>
 
 <script src="config.js" defer></script>
 <script src="app.js" defer></script>
