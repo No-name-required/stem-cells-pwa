@@ -36,6 +36,9 @@ html[data-theme="dark"]{
 
 *,*::before,*::after{box-sizing:border-box}
 
+/* `hidden` must win even on elements that set their own display. */
+[hidden]{display:none !important}
+
 html{
   -webkit-text-size-adjust:100%;
   scroll-behavior:smooth;
@@ -260,6 +263,29 @@ html[data-theme="dark"] .icon-moon{display:inline}
 .my-work__title:empty{display:none}
 .my-work__title h2{margin:0}
 .my-work__tools{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-left:auto}
+.my-work__account{
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;
+  padding:.55rem .7rem;margin:0 0 1rem;
+  border:1px solid var(--rule);border-radius:6px;background:var(--callout);
+}
+.my-work__who{font-family:var(--sans);font-size:.78rem;color:var(--ink-soft);line-height:1.45}
+.my-work__who--on{color:var(--ink)}
+.my-work__auth{
+  border:1px solid var(--rule);border-radius:6px;background:var(--callout);
+  padding:.9rem 1rem;margin:0 0 1rem;
+}
+.my-work__auth .my-work__auth-title{
+  font-family:var(--sans);font-size:.85rem;font-weight:700;margin:0 0 .7rem;
+}
+.my-work__auth-grid{display:grid;gap:.6rem;grid-template-columns:1fr 1fr}
+.my-work__field{display:block;font-family:var(--sans);font-size:.75rem;font-weight:600;color:var(--ink-soft)}
+.my-work__field input{
+  display:block;width:100%;margin-top:.25rem;
+  font-family:var(--sans);font-size:.9rem;padding:.5rem .6rem;
+  border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink);
+}
+.my-work__field input:focus-visible{outline:2px solid var(--kicker);outline-offset:1px}
+@media (max-width:520px){.my-work__auth-grid{grid-template-columns:1fr}}
 .my-work__pill{
   font-family:var(--sans);font-size:.66rem;font-weight:700;text-transform:uppercase;
   letter-spacing:.07em;color:var(--ink-soft);background:var(--callout);
@@ -310,10 +336,10 @@ html[data-theme="dark"] .icon-moon{display:inline}
   font-family:var(--serif);font-size:1.1rem;font-weight:700;
   margin:1.4rem 0 .5rem;
 }
-.my-work p{margin:0 0 1rem}
-.my-work ul{margin:0 0 1rem;padding-left:1.3rem}
-.my-work li{margin:.3rem 0}
-.my-work blockquote{
+.my-work__body p{margin:0 0 1rem}
+.my-work__body ul{margin:0 0 1rem;padding-left:1.3rem}
+.my-work__body li{margin:.3rem 0}
+.my-work__body blockquote{
   margin:0 0 1rem;padding:.2rem 0 .2rem 1rem;
   border-left:3px solid var(--rule);color:var(--ink-soft);
 }

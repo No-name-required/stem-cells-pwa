@@ -145,6 +145,20 @@
     cancel: $('myWorkCancel'),
     status: $('myWorkStatus'),
     notice: $('myWorkNotice'),
+    account: $('myWorkAccount'),
+    who: $('myWorkWho'),
+    signInBtn: $('myWorkSignInBtn'),
+    signOutBtn: $('myWorkSignOutBtn'),
+    authForm: $('myWorkAuth'),
+    authTitle: $('myWorkAuthTitle'),
+    user: $('myWorkUser'),
+    pass: $('myWorkPass'),
+    authSubmit: $('myWorkAuthSubmit'),
+    authAlt: $('myWorkAuthAlt'),
+    authStatus: $('myWorkAuthStatus'),
+    session: null,
+    remote: null,       // last content known to be on the server
+    authMode: 'in',
     starting: null,     // last known published text
     editing: false,
     resetArmed: false,
@@ -264,7 +278,8 @@
 
   function saveEditor() {
     if (!mw.text) return;
-    if (!writeMine(mw.text.value)) {
+    const value = mw.text.value;
+    if (!writeMine(value)) {
       if (mw.status) {
         mw.status.textContent = 'This browser is blocking storage, so nothing was saved.';
         mw.status.classList.add('my-work__status--bad');
@@ -272,7 +287,8 @@
       return;
     }
     closeEditor();
-    say('Saved — only you can see this, in this browser.');
+    if (AUTH_ON && (mw.session || loadSession())) syncNow(value);
+    else say('Saved — only you can see this, in this browser.');
   }
 
   function disarmReset() {
@@ -297,6 +313,252 @@
     dropMine();
     paintMyWork();
     say('Starting text restored.');
+  }
+
+  /* ---------- optional account: carry the text across devices ----------
+     Username + password against Supabase using fetch only (no SDK, no CDN,
+     nothing loaded from a third party). A username is mapped to an internal
+     address that is never mailed, so signing up needs no inbox — which is
+     what makes this usable on the locked-down work computer. */
+  const cfg = window.SC_CONFIG || {};
+  const AUTH_ON = Boolean(cfg.url && cfg.anonKey);
+  const SESSION_KEY = 'sc.session.v1';
+  const PENDING_KEY = 'sc.myWork.pending';
+
+  const apiUrl = (path) => String(cfg.url).replace(/\/+$/, '') + path;
+  const toAddress = (username) =>
+    String(username).trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '') + '@users.thegaurdian.mooo.com';
+
+  async function apiCall(path, { method = 'GET', body, token, headers: extra = {} } = {}) {
+    const headers = Object.assign({ apikey: cfg.anonKey, 'Content-Type': 'application/json' }, extra);
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const res = await fetch(apiUrl(path), {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const raw = await res.text().catch(() => '');
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+    if (!res.ok) {
+      const detail = (data && (data.error_description || data.msg || data.message || data.error || data.hint)) || ('HTTP ' + res.status);
+      const err = new Error(String(detail));
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function loadSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+  }
+  function storeSession(data) {
+    if (!data || !data.access_token) return null;
+    const email = (data.user && data.user.email) || '';
+    const s = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+      user: { id: data.user && data.user.id, name: email ? email.split('@')[0] : '' },
+    };
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch {}
+    mw.session = s;
+    return s;
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch {}
+    mw.session = null;
+  }
+
+  async function activeSession() {
+    const s = mw.session || loadSession();
+    if (!s) return null;
+    if (s.expires_at && s.expires_at - 60000 > Date.now()) { mw.session = s; return s; }
+    try {
+      return storeSession(await apiCall('/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        body: { refresh_token: s.refresh_token },
+      }));
+    } catch (err) {
+      if (err.status === 400 || err.status === 401) clearSession();
+      return null;
+    }
+  }
+
+  async function pullRemote(session) {
+    const rows = await apiCall('/rest/v1/my_work?select=content', { token: session.access_token });
+    if (!Array.isArray(rows) || !rows.length) return null;
+    return typeof rows[0].content === 'string' ? rows[0].content : '';
+  }
+  async function pushRemote(session, content) {
+    await apiCall('/rest/v1/my_work?on_conflict=user_id', {
+      method: 'POST',
+      token: session.access_token,
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: { user_id: session.user.id, content, updated_at: new Date().toISOString() },
+    });
+  }
+
+  const hasPending = () => { try { return localStorage.getItem(PENDING_KEY) === '1'; } catch { return false; } };
+  const setPending = (on) => {
+    try { on ? localStorage.setItem(PENDING_KEY, '1') : localStorage.removeItem(PENDING_KEY); } catch {}
+  };
+
+  async function syncNow(content, opts = {}) {
+    const s = await activeSession();
+    if (!s) return false;
+    try {
+      await pushRemote(s, content);
+      setPending(false);
+      mw.remote = content;
+      if (!opts.quiet) say('Saved — synced to your account.');
+      return true;
+    } catch {
+      setPending(true);
+      if (!opts.quiet) say('Saved here — will sync to your account when you are back online.');
+      return false;
+    }
+  }
+
+  function friendlyAuthError(message) {
+    const m = String(message || '');
+    if (/invalid login credentials/i.test(m)) return 'Wrong username or password.';
+    if (/already registered|already been registered|user already/i.test(m)) return 'That username is taken — switch to “Sign in”, or pick another.';
+    if (/password/i.test(m) && /(least|short|characters)/i.test(m)) return 'Password must be at least 6 characters.';
+    if (/failed to fetch|network|load failed/i.test(m)) return 'Could not reach the server — check your connection.';
+    return m || 'Something went wrong.';
+  }
+
+  function renderAccount() {
+    if (!AUTH_ON || !mw.account) return;
+    mw.account.hidden = false;
+    const s = mw.session;
+    const on = Boolean(s);
+    mw.who.textContent = on
+      ? 'Signed in as ' + (s.user.name || 'you') + ' — your text follows you to any device'
+      : 'Not signed in — your text stays in this browser';
+    mw.who.classList.toggle('my-work__who--on', on);
+    if (mw.signInBtn) mw.signInBtn.hidden = on;
+    if (mw.signOutBtn) mw.signOutBtn.hidden = !on;
+    if (on && mw.authForm) mw.authForm.hidden = true;
+  }
+
+  function setAuthMode(mode) {
+    mw.authMode = mode;
+    const up = mode === 'up';
+    if (!mw.authForm) return;
+    if (mw.authTitle) mw.authTitle.textContent = up ? 'Create your account' : 'Sign in';
+    if (mw.authSubmit) mw.authSubmit.textContent = up ? 'Create account' : 'Sign in';
+    if (mw.authAlt) mw.authAlt.textContent = up ? 'I already have one' : 'Create an account';
+    if (mw.authStatus) { mw.authStatus.textContent = ''; mw.authStatus.classList.remove('my-work__status--bad'); }
+    mw.pass?.setAttribute('autocomplete', up ? 'new-password' : 'current-password');
+    mw.authForm.hidden = false;
+    mw.user?.focus();
+  }
+
+  async function afterSignIn() {
+    const s = await activeSession();
+    if (!s) return;
+    let remote;
+    try { remote = await pullRemote(s); }
+    catch {
+      say('Signed in, but your saved text could not be loaded right now.', true);
+      return;
+    }
+    const local = readMine();
+    if (remote !== null && remote.trim() !== '') {
+      if (remote !== local) { writeMine(remote); paintMyWork(); }
+      mw.remote = remote;
+    } else if (local !== null && local.trim() !== '') {
+      await syncNow(local, { quiet: true });   // first device: adopt what is here
+    } else {
+      mw.remote = remote;
+    }
+  }
+
+  async function submitAuth(event) {
+    event.preventDefault();
+    if (!AUTH_ON || !mw.user || !mw.pass) return;
+    const username = mw.user.value.trim();
+    const password = mw.pass.value;
+    if (!username || password.length < 6) {
+      if (mw.authStatus) mw.authStatus.textContent = 'Enter a username and a password of at least 6 characters.';
+      return;
+    }
+    if (mw.authSubmit) mw.authSubmit.disabled = true;
+    if (mw.authStatus) {
+      mw.authStatus.classList.remove('my-work__status--bad');
+      mw.authStatus.textContent = mw.authMode === 'up' ? 'Creating…' : 'Signing in…';
+    }
+    try {
+      const data = mw.authMode === 'up'
+        ? await apiCall('/auth/v1/signup', { method: 'POST', body: { email: toAddress(username), password } })
+        : await apiCall('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: toAddress(username), password } });
+
+      if (!data || !data.access_token) {
+        throw new Error('This project still asks for email confirmation. Turn it off in Authentication → Providers → Email.');
+      }
+      storeSession(data);
+      mw.pass.value = '';
+      await afterSignIn();
+      renderAccount();
+      if (mw.authForm) mw.authForm.hidden = true;
+      say(mw.authMode === 'up' ? 'Account created — you are signed in.' : 'Signed in.');
+    } catch (err) {
+      if (mw.authStatus) {
+        mw.authStatus.textContent = friendlyAuthError(err.message);
+        mw.authStatus.classList.add('my-work__status--bad');
+      }
+    } finally {
+      if (mw.authSubmit) mw.authSubmit.disabled = false;
+    }
+  }
+
+  async function signOut() {
+    const local = readMine();
+    if (hasPending() && local !== null) await syncNow(local, { quiet: true });
+    clearSession();
+    if (mw.remote !== null && local === mw.remote) dropMine();  // nothing unsaved → clear this machine
+    mw.remote = null;
+    if (mw.authForm) mw.authForm.hidden = true;
+    renderAccount();
+    paintMyWork();
+    say('Signed out.');
+  }
+
+  async function initAccount() {
+    if (!AUTH_ON) return;
+    renderAccount();
+    const s = await activeSession();
+    renderAccount();
+    if (!s) return;
+    try {
+      const remote = await pullRemote(s);
+      const local = readMine();
+      if (remote !== null && remote.trim() !== '') {
+        if (remote !== local) { writeMine(remote); paintMyWork(); }
+        mw.remote = remote;
+      } else if (local !== null && local.trim() !== '') {
+        await syncNow(local, { quiet: true });
+      } else {
+        mw.remote = remote;
+      }
+    } catch { /* offline: the local copy keeps working */ }
+
+    if (hasPending() && readMine() !== null && navigator.onLine) syncNow(readMine(), { quiet: true });
+  }
+
+  if (AUTH_ON) {
+    mw.signInBtn?.addEventListener('click', () => {
+      if (mw.authForm && !mw.authForm.hidden) { mw.authForm.hidden = true; return; }
+      setAuthMode(mw.authMode || 'in');
+    });
+    mw.signOutBtn?.addEventListener('click', signOut);
+    mw.authAlt?.addEventListener('click', () => setAuthMode(mw.authMode === 'up' ? 'in' : 'up'));
+    mw.authForm?.addEventListener('submit', submitAuth);
+    window.addEventListener('online', () => {
+      if (mw.session && hasPending() && readMine() !== null) syncNow(readMine(), { quiet: true });
+    });
   }
 
   if (mw.host) {
@@ -327,6 +589,8 @@
       if (!mw.editing) openEditor();
       else { mw.host.scrollIntoView({ behavior: 'smooth', block: 'start' }); mw.text?.focus(); }
     });
+
+    initAccount();
   }
 
   /* ---------- service worker ---------- */

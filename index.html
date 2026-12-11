@@ -286,6 +286,32 @@
     </div>
 
     <section id="myWork" class="my-work" aria-labelledby="myWorkTitle" hidden>
+      <div class="my-work__account" id="myWorkAccount" hidden>
+        <span class="my-work__who" id="myWorkWho"></span>
+        <div class="my-work__tools">
+          <button type="button" class="my-work__btn" id="myWorkSignInBtn" aria-controls="myWorkAuth">Sign in</button>
+          <button type="button" class="my-work__btn" id="myWorkSignOutBtn" hidden>Sign out</button>
+        </div>
+      </div>
+
+      <form class="my-work__auth" id="myWorkAuth" hidden>
+        <p class="my-work__auth-title" id="myWorkAuthTitle">Sign in</p>
+        <div class="my-work__auth-grid">
+          <label class="my-work__field">Username
+            <input id="myWorkUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+          </label>
+          <label class="my-work__field">Password
+            <input id="myWorkPass" name="password" type="password" autocomplete="current-password" required>
+          </label>
+        </div>
+        <div class="my-work__actions">
+          <button type="submit" class="my-work__btn my-work__btn--primary" id="myWorkAuthSubmit">Sign in</button>
+          <button type="button" class="my-work__btn" id="myWorkAuthAlt">Create an account</button>
+          <span class="my-work__status" id="myWorkAuthStatus" role="status" aria-live="polite"></span>
+        </div>
+        <p class="my-work__hint">Username and password only — no email, nothing is sent. Sign in with the same details on any device to see the same text.</p>
+      </form>
+
       <div class="my-work__head">
         <div class="my-work__title" id="myWorkTitle"></div>
         <div class="my-work__tools">
@@ -482,6 +508,7 @@
   </div>
 </footer>
 
+<script src="config.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
