@@ -8,10 +8,10 @@
   const API = 'https://api.github.com/repos/' + REPO + '/contents/my-work.txt';
   const TOKEN_KEY = 'sc.editToken';
 
-  /* ---------- theme (same storage key as the main site) ---------- */
+  /* ---------- theme (same storage key as the main site) ----------
+     Light unless this browser has already chosen dark. */
   const storedTheme = localStorage.getItem('sc.theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.dataset.theme = storedTheme || (prefersDark ? 'dark' : 'light');
+  document.documentElement.dataset.theme = storedTheme === 'dark' ? 'dark' : 'light';
 
   /* ---------- UTF-8 safe base64 ---------- */
   function b64encode(str) {

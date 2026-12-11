@@ -18,6 +18,7 @@
   --scale:1;
   --max:40rem;
   --wide:71.25rem;
+  color-scheme:light;
 }
 
 html[data-theme="dark"]{
@@ -32,6 +33,7 @@ html[data-theme="dark"]{
   --callout:#1b2129;
   --notice-bg:#241f10;
   --notice-border:#c99b1d;
+  color-scheme:dark;
 }
 
 *,*::before,*::after{box-sizing:border-box}

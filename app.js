@@ -5,17 +5,18 @@
   const root = document.documentElement;
   const $ = (id) => document.getElementById(id);
 
-  /* ---------- theme ---------- */
+  /* ---------- theme ----------
+     Light is the default for everyone; the toolbar button still switches to
+     dark and that choice is remembered in this browser. */
   const THEME_KEY = 'sc.theme';
   const stored = localStorage.getItem(THEME_KEY);
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  setTheme(stored || (prefersDark ? 'dark' : 'light'));
+  setTheme(stored === 'dark' ? 'dark' : 'light', false);
 
-  function setTheme(mode) {
+  function setTheme(mode, persist = true) {
     root.dataset.theme = mode;
     const btn = $('themeBtn');
     if (btn) btn.setAttribute('aria-pressed', String(mode === 'dark'));
-    localStorage.setItem(THEME_KEY, mode);
+    if (persist) localStorage.setItem(THEME_KEY, mode);
   }
 
   $('themeBtn')?.addEventListener('click', () => {
