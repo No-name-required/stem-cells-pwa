@@ -92,10 +92,11 @@ a:hover{text-decoration-thickness:2px}
   padding:.5rem 0 .55rem;min-width:0;
 }
 .masthead__paper{
-  font-family:var(--serif);font-weight:700;color:var(--ink);text-decoration:none;
-  font-size:clamp(1.35rem,3vw,1.75rem);line-height:1;letter-spacing:-.02em;
-  white-space:nowrap;flex-shrink:0;
+  display:flex;align-items:center;
+  color:var(--ink);text-decoration:none;white-space:nowrap;flex-shrink:0;
 }
+.masthead__logo{display:block;height:2.75rem;width:auto}
+html[data-theme="dark"] .masthead__logo{filter:invert(1)}
 .masthead__parody{
   display:inline-block;vertical-align:super;
   font-family:var(--sans);font-size:.55rem;font-weight:700;
@@ -347,7 +348,6 @@ html[data-theme="dark"] .icon-moon{display:inline}
 
 @media (max-width:640px){
   .nav{display:none}
-  .masthead__paper{font-size:1.3rem}
   .byline{font-size:.8rem}
 }
 

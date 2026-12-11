@@ -1,5 +1,5 @@
 /* Offline app shell. Bump VERSION to ship changes. */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = `stem-cells-${VERSION}`;
 
 const PRECACHE = [
@@ -10,6 +10,7 @@ const PRECACHE = [
   './app.js',
   './app-edit.js',
   './manifest.json',
+  './icons/The_Guardian_logo_PNG_(5).png',
   './my-work.txt',
   './icons/icon-192.png',
   './icons/icon-512.png',
