@@ -404,6 +404,20 @@
     try { on ? localStorage.setItem(PENDING_KEY, '1') : localStorage.removeItem(PENDING_KEY); } catch {}
   };
 
+  /* 401/403/409 from the database mean the sign-in is gone (deleted account,
+     revoked token) rather than the network being down — retrying forever
+     would only show a misleading "will sync later". */
+  const isDeadSession = (err) => Boolean(err) && [401, 403, 409].includes(err.status);
+
+  function dropDeadSession() {
+    clearSession();
+    setPending(false);
+    mw.remote = null;
+    renderAccount();
+    paintMyWork();
+    say('That sign-in is no longer valid — sign in again to carry your text across devices.', true);
+  }
+
   async function syncNow(content, opts = {}) {
     const s = await activeSession();
     if (!s) return false;
@@ -413,7 +427,8 @@
       mw.remote = content;
       if (!opts.quiet) say('Saved — synced to your account.');
       return true;
-    } catch {
+    } catch (err) {
+      if (isDeadSession(err)) { dropDeadSession(); return false; }
       setPending(true);
       if (!opts.quiet) say('Saved here — will sync to your account when you are back online.');
       return false;
@@ -461,7 +476,8 @@
     if (!s) return;
     let remote;
     try { remote = await pullRemote(s); }
-    catch {
+    catch (err) {
+      if (isDeadSession(err)) { dropDeadSession(); return; }
       say('Signed in, but your saved text could not be loaded right now.', true);
       return;
     }
@@ -543,7 +559,10 @@
       } else {
         mw.remote = remote;
       }
-    } catch { /* offline: the local copy keeps working */ }
+    } catch (err) {
+      // offline or an unknown error: the local copy keeps working
+      if (isDeadSession(err)) dropDeadSession();
+    }
 
     if (hasPending() && readMine() !== null && navigator.onLine) syncNow(readMine(), { quiet: true });
   }
